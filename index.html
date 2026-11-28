@@ -1,0 +1,533 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA — Personal Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #0c0c13;
+    --card: #181824;
+    --accent: #a78bfa;
+    --text: #f4f4f8;
+    --muted: #858599;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 6%;
+    border-bottom: 1px solid #252533;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: var(--accent);
+}
+
+#clock {
+    font-size: 20px;
+    color: var(--muted);
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 50px 25px;
+    animation: appear .7s ease;
+}
+
+.hero {
+    margin-bottom: 35px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 6vw, 58px);
+    margin: 12px 0;
+}
+
+.hero p, .label {
+    color: var(--muted);
+}
+
+.label {
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid #292939;
+    border-radius: 20px;
+    padding: 24px;
+    transition: .25s;
+}
+
+.card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.card p {
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.number {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.progress {
+    height: 7px;
+    background: #303040;
+    border-radius: 20px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #7657df, #c4b5fd);
+    border-radius: 20px;
+    transition: width .4s;
+}
+
+.panel {
+    background: var(--card);
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    margin-bottom: 20px;
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 15px;
+    background: #101019;
+    border: 1px solid #303040;
+    color: var(--text);
+    border-radius: 10px;
+    outline: none;
+    font: inherit;
+}
+
+input:focus, textarea:focus {
+    border-color: var(--accent);
+}
+
+button {
+    background: var(--accent);
+    color: #101019;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    opacity: .8;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #101019;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+}
+
+.task input {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.task span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.task.done span {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.delete {
+    background: transparent;
+    color: #f87171;
+    font-size: 20px;
+    padding: 4px 10px;
+}
+
+.timer {
+    text-align: center;
+}
+
+#timerDisplay {
+    font-size: 65px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 25px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.secondary {
+    background: #303040;
+    color: white;
+}
+
+textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 3px;
+    padding: 25px;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 30px 15px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NOVA.</div>
+    <div id="clock">00:00:00</div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="label" id="date"></div>
+        <h1>Build your future.</h1>
+        <p>Твій особистий простір для розвитку.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="card">
+            <p>Усі завдання</p>
+            <div class="number" id="total">0</div>
+        </div>
+
+        <div class="card">
+            <p>Виконано</p>
+            <div class="number" id="completed">0</div>
+        </div>
+
+        <div class="card">
+            <p>Прогрес</p>
+            <div class="number" id="percent">0%</div>
+            <div class="progress">
+                <div id="progressBar"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+        <h2>01 / Завдання</h2>
+
+        <div class="input-row">
+            <input id="taskInput"
+                   placeholder="Нове завдання..."
+                   maxlength="200">
+            <button onclick="addTask()">Додати</button>
+        </div>
+
+        <div id="taskList"></div>
+    </section>
+
+    <section class="panel timer">
+        <h2>02 / Focus Timer</h2>
+        <p>25 хвилин концентрації</p>
+
+        <div id="timerDisplay">25:00</div>
+
+        <div class="timer-buttons">
+            <button onclick="startTimer()">Старт</button>
+            <button class="secondary"
+                    onclick="pauseTimer()">Пауза</button>
+            <button class="secondary"
+                    onclick="resetTimer()">Скинути</button>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>03 / Нотатки та ідеї</h2>
+        <textarea id="notes"
+                  placeholder="Записуй свої ідеї, плани та думки..."></textarea>
+    </section>
+
+</main>
+
+<footer>NOVA © 2026 — YOUR PERSONAL SPACE</footer>
+
+<script>
+
+// ГОДИННИК
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString("uk-UA");
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("uk-UA", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).toUpperCase();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+
+// ЗАВДАННЯ
+
+let tasks = JSON.parse(
+    localStorage.getItem("novaTasks") || "[]"
+);
+
+function saveTasks() {
+    localStorage.setItem(
+        "novaTasks",
+        JSON.stringify(tasks)
+    );
+}
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    tasks.push({
+        text: text,
+        done: false
+    });
+
+    input.value = "";
+    saveTasks();
+    renderTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].done = !tasks[index].done;
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const row = document.createElement("div");
+
+        row.className = task.done
+            ? "task done"
+            : "task";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.onchange = () => toggleTask(index);
+
+        const text = document.createElement("span");
+        text.textContent = task.text;
+
+        const button = document.createElement("button");
+        button.className = "delete";
+        button.textContent = "×";
+        button.setAttribute("aria-label", "Видалити завдання");
+        button.onclick = () => deleteTask(index);
+
+        row.append(checkbox, text, button);
+        list.appendChild(row);
+    });
+
+    const completed = tasks.filter(t => t.done).length;
+
+    const percent = tasks.length
+        ? Math.round(completed / tasks.length * 100)
+        : 0;
+
+    document.getElementById("total").textContent =
+        tasks.length;
+
+    document.getElementById("completed").textContent =
+        completed;
+
+    document.getElementById("percent").textContent =
+        percent + "%";
+
+    document.getElementById("progressBar").style.width =
+        percent + "%";
+}
+
+document.getElementById("taskInput")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") addTask();
+    });
+
+renderTasks();
+
+
+// ТАЙМЕР
+
+let remaining = 25 * 60;
+let timer = null;
+let endTime = null;
+
+function displayTimer() {
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+
+    document.getElementById("timerDisplay").textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+}
+
+function tick() {
+    remaining = Math.max(
+        0,
+        Math.ceil((endTime - Date.now()) / 1000)
+    );
+
+    displayTimer();
+
+    if (remaining === 0) {
+        clearInterval(timer);
+        timer = null;
+        endTime = null;
+        alert("Фокус-сесія завершена. Час відпочити!");
+    }
+}
+
+function startTimer() {
+    if (timer !== null) return;
+
+    if (remaining === 0) remaining = 25 * 60;
+
+    endTime = Date.now() + remaining * 1000;
+    timer = setInterval(tick, 200);
+    displayTimer();
+}
+
+function pauseTimer() {
+    if (endTime !== null) {
+        remaining = Math.max(
+            0,
+            Math.ceil((endTime - Date.now()) / 1000)
+        );
+    }
+
+    clearInterval(timer);
+    timer = null;
+    endTime = null;
+    displayTimer();
+}
+
+function resetTimer() {
+    pauseTimer();
+    remaining = 25 * 60;
+    displayTimer();
+}
+
+
+// НОТАТКИ
+
+const notes = document.getElementById("notes");
+
+notes.value = localStorage.getItem("novaNotes") || "";
+
+notes.addEventListener("input", () => {
+    localStorage.setItem("novaNotes", notes.value);
+});
+
+</script>
+
+</body>
+</html>
